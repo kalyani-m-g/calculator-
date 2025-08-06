@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Basic JavaScript Calculator</title>
+  <style>
+    body { display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; background: #f0f0f0; }
+    .calculator { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    #display { width: 240px; height: 40px; font-size: 1.5rem; text-align: right; padding: 5px; margin-bottom: 10px; border: 1px solid #ccc; }
+    .buttons { display: grid; grid-template-columns: repeat(4, 60px); gap: 10px; }
+    button { font-size: 1.2rem; padding: 10px; cursor: pointer; border: none; border-radius: 5px; background: #e0e0e0; }
+    button.operator { background: #ff9500; color: white; }
+    button.equal { grid-column: span 2; background: #4caf50; color: white; }
+    button.clear { background: #f44336; color: white; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" readonly>
+    <div class="buttons">
+      <button class="clear" id="clear">C</button>
+      <button id="backspace">←</button>
+      <button class="operator" data-op="/">÷</button>
+      <button class="operator" data-op="*">×</button>
+
+      <button data-num="7">7</button>
+      <button data-num="8">8</button>
+      <button data-num="9">9</button>
+      <button class="operator" data-op="-">−</button>
+
+      <button data-num="4">4</button>
+      <button data-num="5">5</button>
+      <button data-num="6">6</button>
+      <button class="operator" data-op="+">+</button>
+
+      <button data-num="1">1</button>
+      <button data-num="2">2</button>
+      <button data-num="3">3</button>
+      <button class="equal" id="equals">=</button>
+
+      <button data-num="0" style="grid-column: span 2;">0</button>
+      <button data-num=".">.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    let current = '';
+    let previous = '';
+    let operation = null;
+
+    function updateDisplay() {
+      display.value = current || '0';
+    }
+
+    document.querySelectorAll('[data-num]').forEach(btn =>
+      btn.addEventListener('click', () => {
+        if (btn.dataset.num === '.' && current.includes('.')) return;
+        current += btn.dataset.num;
+        updateDisplay();
+      })
+    );
+
+    document.querySelectorAll('.operator').forEach(btn =>
+      btn.addEventListener('click', () => {
+        if (!current) return;
+        if (previous) compute();
+        operation = btn.dataset.op;
+        previous = current;
+        current = '';
+      })
+    );
+
+    document.getElementById('equals').addEventListener('click', () => {
+      if (!operation || !previous || !current) return;
+      compute();
+      operation = null;
+      updateDisplay();
+    });
+
+    function compute() {
+      const prev = parseFloat(previous);
+      const curr = parseFloat(current);
+      if (isNaN(prev) || isNaN(curr)) return;
+      let result;
+      switch(operation) {
+        case '+': result = prev + curr; break;
+        case '-': result = prev - curr; break;
+        case '*': result = prev * curr; break;
+        case '/':
+          result = curr === 0 ? 'Error' : prev / curr;
+          break;
+      }
+      current = result.toString();
+      previous = '';
+    }
+
+    document.getElementById('clear').addEventListener('click', () => {
+      current = '';
+      previous = '';
+      operation = null;
+      updateDisplay();
+    });
+
+    document.getElementById('backspace').addEventListener('click', () => {
+      current = current.slice(0, -1);
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
